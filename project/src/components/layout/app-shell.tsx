@@ -1,4 +1,3 @@
-import { useState, type ReactNode } from 'react'
 import { Outlet } from 'react-router-dom'
 import { Sidebar } from '@/components/layout/sidebar'
 import { Header } from '@/components/layout/header'

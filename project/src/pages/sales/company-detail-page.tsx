@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { useParams, useNavigate, Link } from 'react-router-dom'
+import { useParams, Link } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, Plus, Pencil, ExternalLink, Building2, Mail, Phone, MapPin, Globe, Calendar, TrendingUp, Clock } from 'lucide-react'
+import { ArrowLeft, Plus, Pencil, Building2, Mail, Phone, MapPin, Globe, TrendingUp } from 'lucide-react'
 import { PageHeader } from '@/components/shared/page-header'
 import { StatusBadge } from '@/components/shared/status-badge'
 import { UserAvatar } from '@/components/shared/user-avatar'
@@ -39,7 +39,6 @@ const statusVariants: Record<CompanyStatus, 'default' | 'success' | 'warning' | 
 
 export function CompanyDetailPage() {
   const { id } = useParams<{ id: string }>()
-  const navigate = useNavigate()
   const queryClient = useQueryClient()
   const { toast } = useToast()
 

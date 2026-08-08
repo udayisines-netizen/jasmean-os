@@ -1,6 +1,5 @@
 import { useState, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
-import { formatCurrency } from '@/lib/format'
 
 export interface KanbanColumn<T> {
   id: string

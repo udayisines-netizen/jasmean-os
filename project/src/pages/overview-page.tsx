@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
-import { TrendingUp, Target, Trophy, Percent, DollarSign, Calendar, UserPlus, Plus, Building2, Receipt, BarChart3, Users, Briefcase, AlertTriangle, Activity } from 'lucide-react'
+import { TrendingUp, Target, Trophy, Percent, DollarSign, Calendar, UserPlus, Plus, Building2, Receipt, BarChart3, Users, Briefcase, AlertTriangle, Activity, Wallet, LifeBuoy } from 'lucide-react'
 import { Bar, BarChart, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 import { PageHeader } from '@/components/shared/page-header'
 import { StatCard } from '@/components/shared/stat-card'
@@ -11,12 +11,18 @@ import { LoadingState, ErrorState } from '@/components/shared/states'
 import { salesDashboardService } from '@/services/sales-dashboard.service'
 import { dashboardService } from '@/services/dashboard.service'
 import { auditService } from '@/services/audit.service'
-import { formatCurrency, formatPercent } from '@/lib/format'
+import { financeService } from '@/services/finance.service'
+import { intelligenceService } from '@/services/intelligence.service'
+import { usePermissions } from '@/hooks/use-permissions'
+import { formatCurrency, formatCurrencyCents, formatPercent } from '@/lib/format'
 import { formatDistanceToNow } from 'date-fns'
 import { fr } from 'date-fns/locale'
 
 export function OverviewPage() {
   const navigate = useNavigate()
+  const { can } = usePermissions()
+  const canViewFinance = can('finance.view')
+  const canViewDelivery = can('delivery.view')
 
   const { data: stats, isLoading: statsLoading, isError: statsError } = useQuery({
     queryKey: ['sales-dashboard'],
@@ -34,8 +40,20 @@ export function OverviewPage() {
   })
 
   const { data: operational } = useQuery({
-    queryKey: ['operational-dashboard'],
-    queryFn: () => dashboardService.getStats(),
+    queryKey: ['operational-dashboard', canViewFinance],
+    queryFn: () => dashboardService.getStats(canViewFinance),
+  })
+
+  const { data: financeOverview } = useQuery({
+    queryKey: ['overview-finance'],
+    queryFn: () => financeService.getOverview(),
+    enabled: canViewFinance,
+  })
+
+  const { data: supportMetrics } = useQuery({
+    queryKey: ['overview-support'],
+    queryFn: () => intelligenceService.getSupportMetrics(),
+    enabled: canViewDelivery,
   })
 
   const quickActions = [
@@ -63,6 +81,16 @@ export function OverviewPage() {
         <StatCard label="Overdue tasks" value={operational?.overdueTasks ?? 0} icon={AlertTriangle} />
         <StatCard label="Recently active clients" value={operational?.recentlyActiveClients ?? 0} icon={Activity} />
       </div>
+
+      {/* Finance + Support snapshot (permission-gated) */}
+      {(canViewFinance || canViewDelivery) && (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {canViewFinance && <StatCard label="Revenue collected" value={formatCurrencyCents(financeOverview?.revenue_cents ?? 0)} icon={Wallet} />}
+          {canViewFinance && <StatCard label="Outstanding invoices" value={formatCurrencyCents(financeOverview?.outstanding_cents ?? 0)} icon={Receipt} />}
+          {canViewFinance && <StatCard label="MRR" value={formatCurrencyCents(financeOverview?.mrr_cents ?? 0)} icon={Wallet} />}
+          {canViewDelivery && <StatCard label="Open support tickets" value={supportMetrics?.open_ticket_count ?? 0} icon={LifeBuoy} />}
+        </div>
+      )}
 
       {/* Sales stat cards */}
       {statsLoading ? (

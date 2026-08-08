@@ -1,6 +1,5 @@
 import { useNavigate } from 'react-router-dom'
 import { LogOut, User as UserIcon } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { UserAvatar } from '@/components/shared/user-avatar'
 import { useAuth } from '@/contexts/auth-context'

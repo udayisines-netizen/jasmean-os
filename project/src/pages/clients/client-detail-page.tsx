@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, Plus, Pencil, ExternalLink, Mail, Phone, MapPin, Globe, Building2, Briefcase, Clock, TrendingUp, Calendar } from 'lucide-react'
+import { ArrowLeft, Plus, Pencil, Mail, Phone, MapPin, Globe, Building2, Briefcase } from 'lucide-react'
 import { PageHeader } from '@/components/shared/page-header'
 import { StatusBadge } from '@/components/shared/status-badge'
 import { UserAvatar } from '@/components/shared/user-avatar'
@@ -17,15 +17,16 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { CompanyForm } from '@/components/forms/company-form'
 import { ContactForm } from '@/components/forms/contact-form'
 import { ProjectForm } from '@/components/forms/project-form'
-import { ComingLater } from '@/components/shared/coming-later'
 import { clientsService, type ClientStatus } from '@/services/clients.service'
 import { contactsService } from '@/services/contacts.service'
 import { projectsService } from '@/services/projects.service'
 import { activitiesService } from '@/services/activities.service'
 import { dealsService } from '@/services/deals.service'
 import { tagsService } from '@/services/tags.service'
+import { financeService } from '@/services/finance.service'
+import { contractsService } from '@/services/contracts.service'
 import { useToast } from '@/hooks/use-toast'
-import { formatCurrency, formatDate } from '@/lib/format'
+import { formatCurrency, formatCurrencyCents, formatDate } from '@/lib/format'
 import type { Tag } from '@/types'
 
 const statusVariants: Record<string, 'default' | 'success' | 'warning' | 'info' | 'muted' | 'danger'> = {
@@ -85,6 +86,24 @@ export function ClientDetailPage() {
   const { data: clientTags = [] } = useQuery({
     queryKey: ['client-tags', id],
     queryFn: () => tagsService.getForEntity('company', id!),
+    enabled: !!id,
+  })
+
+  const { data: quotes = [] } = useQuery({
+    queryKey: ['client-quotes', id],
+    queryFn: async () => (await financeService.listQuotes()).filter((q) => q.company_id === id),
+    enabled: !!id,
+  })
+
+  const { data: invoices = [] } = useQuery({
+    queryKey: ['client-invoices', id],
+    queryFn: async () => (await financeService.listInvoices()).filter((inv) => inv.company_id === id),
+    enabled: !!id,
+  })
+
+  const { data: contracts = [] } = useQuery({
+    queryKey: ['client-contracts', id],
+    queryFn: () => contractsService.listByCompany(id!),
     enabled: !!id,
   })
 
@@ -193,6 +212,7 @@ export function ClientDetailPage() {
           <TabsTrigger value="contacts">Contacts</TabsTrigger>
           <TabsTrigger value="projects">Projects</TabsTrigger>
           <TabsTrigger value="finance">Finance</TabsTrigger>
+          <TabsTrigger value="contracts">Contracts</TabsTrigger>
           <TabsTrigger value="activity">Activity</TabsTrigger>
           <TabsTrigger value="notes">Notes</TabsTrigger>
         </TabsList>
@@ -364,8 +384,71 @@ export function ClientDetailPage() {
         </TabsContent>
 
         {/* Finance */}
-        <TabsContent value="finance">
-          <ComingLater title="Finance" description="Quotes, invoices, and payments for this client will be available in the Finance module." icon={TrendingUp} />
+        <TabsContent value="finance" className="space-y-4">
+          <Card className="border-border/60">
+            <CardHeader><CardTitle className="text-sm">Quotes</CardTitle></CardHeader>
+            <CardContent>
+              {quotes.length === 0 ? (
+                <EmptyState title="No quotes yet" description="Create a quote for this client from the Finance module." />
+              ) : (
+                <div className="space-y-2">
+                  {quotes.map((q) => (
+                    <div key={q.id} className="flex cursor-pointer items-center justify-between rounded-lg border border-border/60 px-3 py-2.5 hover:bg-secondary/40" onClick={() => navigate(`/finance/quotes/${q.id}`)}>
+                      <span className="text-sm font-medium text-foreground">{q.quote_number}</span>
+                      <div className="flex items-center gap-3">
+                        <span className="text-sm text-muted-foreground">{formatCurrencyCents(q.total_cents, q.currency)}</span>
+                        <StatusBadge>{q.status}</StatusBadge>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+          <Card className="border-border/60">
+            <CardHeader><CardTitle className="text-sm">Invoices</CardTitle></CardHeader>
+            <CardContent>
+              {invoices.length === 0 ? (
+                <EmptyState title="No invoices yet" description="Invoices for this client will appear here." />
+              ) : (
+                <div className="space-y-2">
+                  {invoices.map((inv) => (
+                    <div key={inv.id} className="flex cursor-pointer items-center justify-between rounded-lg border border-border/60 px-3 py-2.5 hover:bg-secondary/40" onClick={() => navigate(`/finance/invoices/${inv.id}`)}>
+                      <span className="text-sm font-medium text-foreground">{inv.invoice_number}</span>
+                      <div className="flex items-center gap-3">
+                        <span className="text-sm text-muted-foreground">{formatCurrencyCents(inv.total_cents, inv.currency)}</span>
+                        <StatusBadge>{inv.status.replace('_', ' ')}</StatusBadge>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Contracts */}
+        <TabsContent value="contracts">
+          <Card className="border-border/60">
+            <CardHeader><CardTitle className="text-sm">Contracts</CardTitle></CardHeader>
+            <CardContent>
+              {contracts.length === 0 ? (
+                <EmptyState title="No contracts yet" description="Create a contract for this client from the Contracts page." />
+              ) : (
+                <div className="space-y-2">
+                  {contracts.map((c) => (
+                    <div key={c.id} className="flex items-center justify-between rounded-lg border border-border/60 px-3 py-2.5">
+                      <div>
+                        <p className="text-sm font-medium text-foreground">{c.title}</p>
+                        <p className="text-xs text-muted-foreground">{c.reference_number}</p>
+                      </div>
+                      <StatusBadge>{c.status}</StatusBadge>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
         </TabsContent>
 
         {/* Activity */}

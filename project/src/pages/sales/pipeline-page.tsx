@@ -12,8 +12,7 @@ import { pipelinesService } from '@/services/pipelines.service'
 import { dealsService } from '@/services/deals.service'
 import { useToast } from '@/hooks/use-toast'
 import { formatCurrency, dealAge } from '@/lib/format'
-import { cn } from '@/lib/utils'
-import type { Deal, PipelineStage } from '@/types'
+import type { Deal } from '@/types'
 
 export function PipelinePage() {
   const queryClient = useQueryClient()

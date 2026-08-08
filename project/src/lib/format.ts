@@ -6,6 +6,15 @@ export function formatCurrency(value: number): string {
   }).format(value)
 }
 
+/** Money is stored as integer minor units (cents) everywhere in Finance — never floats. */
+export function formatCurrencyCents(cents: number, currency = 'EUR'): string {
+  return new Intl.NumberFormat('fr-FR', {
+    style: 'currency',
+    currency,
+    maximumFractionDigits: 2,
+  }).format(cents / 100)
+}
+
 export function formatNumber(value: number): string {
   return new Intl.NumberFormat('fr-FR').format(value)
 }

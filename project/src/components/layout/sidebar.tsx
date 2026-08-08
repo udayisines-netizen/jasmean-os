@@ -2,6 +2,7 @@ import { NavLink, useLocation } from 'react-router-dom'
 import { cn } from '@/lib/utils'
 import { navigationConfig, type NavEntry, type NavGroup, type NavItem } from '@/lib/navigation'
 import { useOrganization } from '@/contexts/org-context'
+import { usePermissions } from '@/hooks/use-permissions'
 
 function isGroup(entry: NavEntry): entry is NavGroup {
   return 'group' in entry
@@ -29,6 +30,17 @@ function NavItemLink({ item }: { item: NavItem }) {
 
 export function Sidebar() {
   const { organization } = useOrganization()
+  const { can } = usePermissions()
+
+  const visibleConfig = navigationConfig
+    .map((entry) => {
+      if (isGroup(entry)) {
+        const items = entry.items.filter((item) => can(item.permission))
+        return items.length > 0 ? { ...entry, items } : null
+      }
+      return can(entry.permission) ? entry : null
+    })
+    .filter((entry): entry is NavEntry => entry !== null)
 
   return (
     <aside className="flex h-full w-60 flex-col border-r border-border bg-card">
@@ -47,7 +59,7 @@ export function Sidebar() {
 
       {/* Navigation */}
       <nav className="flex-1 space-y-0.5 overflow-y-auto scrollbar-thin p-3">
-        {navigationConfig.map((entry, idx) => {
+        {visibleConfig.map((entry, idx) => {
           if (isGroup(entry)) {
             return (
               <div key={entry.group} className="pt-3 first:pt-0">

@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Plus, LayoutGrid, Table as TableIcon, MoreHorizontal, Briefcase, Calendar, Trash2 } from 'lucide-react'
+import { Plus, LayoutGrid, Table as TableIcon, MoreHorizontal, Briefcase, Calendar } from 'lucide-react'
 import { PageHeader } from '@/components/shared/page-header'
 import { DataTable, type Column } from '@/components/shared/data-table'
 import { SearchInput } from '@/components/shared/search-input'

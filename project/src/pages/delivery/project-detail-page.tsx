@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { useParams, useNavigate, Link } from 'react-router-dom'
+import { useParams, Link } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, Plus, Pencil, Briefcase, Calendar, Globe, Mail, Phone, TrendingUp, Clock, CheckCircle2, MoreHorizontal, Trash2 } from 'lucide-react'
+import { ArrowLeft, Plus, Pencil, Briefcase, Calendar, Globe, Mail, Phone, TrendingUp, CheckCircle2, MoreHorizontal } from 'lucide-react'
 import { PageHeader } from '@/components/shared/page-header'
 import { StatusBadge } from '@/components/shared/status-badge'
 import { UserAvatar } from '@/components/shared/user-avatar'
@@ -24,7 +24,7 @@ import { activitiesService } from '@/services/activities.service'
 import { useToast } from '@/hooks/use-toast'
 import { usePermissions } from '@/hooks/use-permissions'
 import { formatCurrency, formatDate } from '@/lib/format'
-import type { Project, ProjectTask, TaskStatus } from '@/types'
+import type { ProjectTask, TaskStatus } from '@/types'
 
 const statusVariants: Record<string, 'default' | 'success' | 'warning' | 'info' | 'muted' | 'danger'> = {
   planned: 'muted',
@@ -53,7 +53,6 @@ const TASK_STATUS_LABELS: Record<TaskStatus, string> = {
 
 export function ProjectDetailPage() {
   const { id } = useParams<{ id: string }>()
-  const navigate = useNavigate()
   const queryClient = useQueryClient()
   const { toast } = useToast()
   const { can } = usePermissions()

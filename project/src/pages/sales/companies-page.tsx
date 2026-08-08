@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Plus, Building2, MoreHorizontal, UserCog, Tag as TagIcon, Handshake, Archive } from 'lucide-react'
+import { Plus, MoreHorizontal } from 'lucide-react'
 import { PageHeader } from '@/components/shared/page-header'
 import { DataTable, type Column } from '@/components/shared/data-table'
 import { SearchInput } from '@/components/shared/search-input'
@@ -13,7 +13,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
 import { CompanyForm } from '@/components/forms/company-form'
 import { companiesService, type CompanyFilters } from '@/services/companies.service'
-import { tagsService } from '@/services/tags.service'
 import { useToast } from '@/hooks/use-toast'
 import type { Company, CompanyStatus } from '@/types'
 

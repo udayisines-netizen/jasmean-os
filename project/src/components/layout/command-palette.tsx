@@ -1,15 +1,15 @@
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator } from '@/components/ui/command'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { allNavItems } from '@/lib/navigation'
-import { LayoutDashboard, ArrowRight, Building2, Contact, UserPlus, KanbanSquare, CalendarDays, Briefcase, Users } from 'lucide-react'
+import { LayoutDashboard, Building2, Contact, UserPlus, KanbanSquare, CalendarDays, Briefcase, Users, Receipt, FileText, LifeBuoy } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { get_user_org_id } from '@/services/rpc'
 
 interface SearchResult {
   id: string
-  type: 'company' | 'contact' | 'deal' | 'client' | 'project'
+  type: 'company' | 'contact' | 'deal' | 'client' | 'project' | 'quote' | 'invoice' | 'ticket'
   label: string
   subtitle: string
   to: string
@@ -20,7 +20,7 @@ async function searchEntities(query: string): Promise<SearchResult[]> {
   const orgId = await get_user_org_id()
   if (!orgId) return []
 
-  const [companies, contacts, deals, projects] = await Promise.all([
+  const [companies, contacts, deals, projects, quotes, invoices, tickets] = await Promise.all([
     supabase
       .from('companies')
       .select('id, name, industry')
@@ -44,6 +44,24 @@ async function searchEntities(query: string): Promise<SearchResult[]> {
       .select('id, name, status')
       .eq('organization_id', orgId)
       .ilike('name', `%${query}%`)
+      .limit(5),
+    supabase
+      .from('quotes')
+      .select('id, quote_number, status')
+      .eq('organization_id', orgId)
+      .ilike('quote_number', `%${query}%`)
+      .limit(5),
+    supabase
+      .from('invoices')
+      .select('id, invoice_number, status')
+      .eq('organization_id', orgId)
+      .ilike('invoice_number', `%${query}%`)
+      .limit(5),
+    supabase
+      .from('support_tickets')
+      .select('id, subject, status')
+      .eq('organization_id', orgId)
+      .ilike('subject', `%${query}%`)
       .limit(5),
   ])
 
@@ -96,6 +114,18 @@ async function searchEntities(query: string): Promise<SearchResult[]> {
     })
   }
 
+  for (const q of quotes.data ?? []) {
+    results.push({ id: q.id, type: 'quote', label: q.quote_number, subtitle: `Quote · ${q.status}`, to: `/finance/quotes/${q.id}` })
+  }
+
+  for (const i of invoices.data ?? []) {
+    results.push({ id: i.id, type: 'invoice', label: i.invoice_number, subtitle: `Invoice · ${i.status}`, to: `/finance/invoices/${i.id}` })
+  }
+
+  for (const t of tickets.data ?? []) {
+    results.push({ id: t.id, type: 'ticket', label: t.subject, subtitle: `Ticket · ${t.status}`, to: `/support/tickets/${t.id}` })
+  }
+
   return results
 }
 
@@ -105,6 +135,9 @@ const typeIcons = {
   deal: KanbanSquare,
   client: Users,
   project: Briefcase,
+  quote: Receipt,
+  invoice: FileText,
+  ticket: LifeBuoy,
 }
 
 export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
